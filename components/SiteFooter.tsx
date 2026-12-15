@@ -8,22 +8,16 @@ const SOCIAL_LINKS = [
     href: 'https://www.linkedin.com/in/stefan-raimon-baudoin/',
     label: 'LinkedIn',
     icon: 'fab fa-linkedin-in',
-    className:
-      'bg-beige-700 hover:bg-blue-600 dark:bg-slate-700 dark:hover:bg-blue-600',
   },
   {
     href: 'https://x.com/stefan_physics',
     label: 'X',
     icon: 'fa-brands fa-x-twitter',
-    className:
-      'bg-beige-700 hover:bg-blue-500 dark:bg-slate-700 dark:hover:bg-blue-500',
   },
   {
     href: 'https://github.com/stefan123-physics',
     label: 'GitHub',
     icon: 'fab fa-github',
-    className:
-      'bg-beige-700 hover:bg-neutral-700 dark:bg-neutral-700 dark:hover:bg-neutral-400',
   },
 ] as const
 
@@ -57,14 +51,14 @@ export default function SiteFooter({
               Connect
             </h2>
 
-            <ul className="flex gap-3 list-none p-0 m-0">
+            <ul className="flex gap-4 list-none p-0 m-0">
               {SOCIAL_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-200 text-white shadow-md [&_i]:text-white ${link.className}`}
+                    className="flex items-center justify-center w-8 h-8 text-xl text-beige-600 hover:text-beige-900 dark:text-brown-400 dark:hover:text-brown-50 transition-colors duration-200"
                   >
                     <i className={link.icon} aria-hidden="true" />
                     <span className="sr-only">{link.label}</span>
