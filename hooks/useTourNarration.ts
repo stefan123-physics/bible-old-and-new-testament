@@ -1,7 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { applyVoice, pickDefaultVoice, usableVoices } from '@/lib/readAloud'
+import {
+  applyVoice,
+  installedFallback,
+  pickDefaultVoice,
+  recoverVoice,
+  usableVoices,
+} from '@/lib/readAloud'
 
 const VOICE_KEY = 'tour-voice-uri'
 const RATE_KEY = 'tour-speech-rate'
@@ -51,9 +57,14 @@ export function useTourNarration() {
     if (typeof window === 'undefined' || !window.speechSynthesis) return
     // Every language the system offers, minus the joke and character voices.
     const list = usableVoices(window.speechSynthesis.getVoices())
+    // Chrome can briefly report no voices mid-read; keep the choice through it.
+    if (list.length === 0) return
     setVoices(list)
     setVoiceURIState((current) => {
       if (current && list.some((v) => v.voiceURI === current)) return current
+      // A voice that dropped out is replaced in its own language, not the page's.
+      const sameLanguage = recoverVoice(list, current)
+      if (sameLanguage) return sameLanguage.voiceURI
       let saved: string | undefined
       try {
         saved = localStorage.getItem(VOICE_KEY) ?? undefined
@@ -125,9 +136,10 @@ export function useTourNarration() {
       const utterance = new SpeechSynthesisUtterance(queue[index])
       utterance.rate = settingsRef.current.rate
 
-      applyVoice(
+      const available = window.speechSynthesis.getVoices()
+      const used = applyVoice(
         utterance,
-        window.speechSynthesis.getVoices(),
+        available,
         settingsRef.current.voiceURI,
       )
 
@@ -141,6 +153,15 @@ export function useTourNarration() {
         const now = sessionRef.current
         if (now.generation !== generation || now.stopped) return
         if (event.error === 'interrupted' || event.error === 'canceled') return
+        // An online voice that failed: retry with an installed voice in the
+        // same language rather than skip ahead or let Chrome choose.
+        const fallback = installedFallback(available, used)
+        if (fallback) {
+          settingsRef.current = { ...settingsRef.current, voiceURI: fallback.voiceURI }
+          setVoiceURIState(fallback.voiceURI)
+          speakFrom(index)
+          return
+        }
         speakFrom(index + 1)
       }
 

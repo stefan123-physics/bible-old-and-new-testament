@@ -7,7 +7,9 @@ import {
   getReadableChunks,
   getSelectionChunk,
   highlightChunk,
+  installedFallback,
   pickDefaultVoice,
+  recoverVoice,
   updateSelectionCache,
   usableVoices,
   type ReadChunk,
@@ -61,9 +63,14 @@ export function useReadAloud() {
   const loadVoices = useCallback(() => {
     if (typeof window === 'undefined' || !window.speechSynthesis) return
     const list = usableVoices(window.speechSynthesis.getVoices())
+    // Chrome can briefly report no voices mid-read; keep the choice through it.
+    if (list.length === 0) return
     setVoices(list)
     setVoiceURI((current) => {
       if (current && list.some((v) => v.voiceURI === current)) return current
+      // A voice that dropped out is replaced in its own language, not the page's.
+      const sameLanguage = recoverVoice(list, current)
+      if (sameLanguage) return sameLanguage.voiceURI
       const saved =
         typeof window !== 'undefined'
           ? localStorage.getItem(VOICE_URI_KEY) ?? undefined
@@ -140,7 +147,8 @@ export function useReadAloud() {
 
       // Sets utterance.lang too — without it the browser reads in its own UI
       // language rather than the chosen voice's.
-      applyVoice(utterance, window.speechSynthesis?.getVoices() ?? [], uri)
+      const available = window.speechSynthesis?.getVoices() ?? []
+      const used = applyVoice(utterance, available, uri)
 
       utterance.onend = () => {
         const current = sessionRef.current
@@ -168,6 +176,16 @@ export function useReadAloud() {
         const current = sessionRef.current
         if (current.generation !== generation || current.stopped) return
         if (event.error === 'interrupted' || event.error === 'canceled') return
+        // An online voice that failed mid-read: carry on with an installed
+        // voice in the same language and retry this chunk, rather than let
+        // Chrome pick a voice of its own.
+        const fallback = installedFallback(available, used)
+        if (fallback) {
+          settingsRef.current = { ...settingsRef.current, voiceURI: fallback.voiceURI }
+          setVoiceURI(fallback.voiceURI)
+          speakChunk(index)
+          return
+        }
         if (index < list.length - 1) speakChunk(index + 1)
         else stop()
       }

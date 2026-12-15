@@ -77,7 +77,11 @@ import { TOUR_CATALOG, type TourId } from '@/lib/tourCatalog'
 import { useTourNarration } from '@/hooks/useTourNarration'
 import { useTourTranslation } from '@/hooks/useTourTranslation'
 import { SOURCE_LANGUAGE, format, mapStrings } from '@/lib/tourTranslation'
-import { formatVoiceLabel, groupVoicesByLanguage } from '@/lib/readAloud'
+import {
+  formatVoiceLabel,
+  groupVoicesByLanguage,
+  voiceForLanguage,
+} from '@/lib/readAloud'
 
 /** Where the tour wants the reader to be. */
 export interface TourTarget {
@@ -490,7 +494,8 @@ export default function GuidedTour({ onNavigate }: GuidedTourProps) {
     const current = narrationVoices.find((v) => v.voiceURI === voiceURI)
     if (current && baseOf(current) === wanted) return
 
-    const match = narrationVoices.find((v) => baseOf(v) === wanted)
+    // Installed voices first: online ones drop out on long reads.
+    const match = voiceForLanguage(narrationVoices, language)
     if (match) setVoiceURI(match.voiceURI)
   }, [language, narrationVoices, voiceURI, setVoiceURI])
 

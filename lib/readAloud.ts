@@ -290,7 +290,75 @@ export function isNoveltyVoice(voice: SpeechSynthesisVoice): boolean {
 export function usableVoices(
   voices: SpeechSynthesisVoice[],
 ): SpeechSynthesisVoice[] {
+  rememberVoices(voices)
   return sortVoices(voices.filter((v) => !isNoveltyVoice(v)))
+}
+
+/**
+ * Every voice seen this visit, by voiceURI.
+ *
+ * Chrome refreshes its voice list mid-read — and its online "Google …" voices
+ * come and go with the network — so a chosen voice can briefly vanish. Its
+ * language is what has to survive that, or the fallback lands on the page's
+ * own language and a Dutch reading carries on in an English accent.
+ */
+const knownVoices = new Map<string, SpeechSynthesisVoice>()
+
+function rememberVoices(voices: SpeechSynthesisVoice[]) {
+  for (const voice of voices) knownVoices.set(voice.voiceURI, voice)
+}
+
+/**
+ * The best voice for a language: installed voices before online ones (they
+ * don't drop out mid-read), and the exact region before another region.
+ */
+export function voiceForLanguage(
+  voices: SpeechSynthesisVoice[],
+  lang: string,
+  excludeURI?: string,
+): SpeechSynthesisVoice | undefined {
+  const base = primaryLanguage(lang)
+  const region = normaliseTag(lang).toLowerCase()
+  const same = voices.filter(
+    (v) => primaryLanguage(v.lang) === base && v.voiceURI !== excludeURI,
+  )
+  const sameRegion = (v: SpeechSynthesisVoice) =>
+    normaliseTag(v.lang).toLowerCase() === region
+  return (
+    same.find((v) => v.localService && sameRegion(v)) ??
+    same.find((v) => v.localService) ??
+    same.find(sameRegion) ??
+    same[0]
+  )
+}
+
+/**
+ * The chosen voice if it is on offer, otherwise another voice in the same
+ * language. Undefined only when the voice was never seen this visit.
+ */
+export function recoverVoice(
+  voices: SpeechSynthesisVoice[],
+  voiceURI: string,
+): SpeechSynthesisVoice | undefined {
+  if (!voiceURI) return undefined
+  const exact = voices.find((v) => v.voiceURI === voiceURI)
+  if (exact) return exact
+  const known = knownVoices.get(voiceURI)
+  return known ? voiceForLanguage(voices, known.lang) : undefined
+}
+
+/**
+ * After an online voice fails mid-read, an installed voice in the same
+ * language to carry on with — or undefined when there is none, or the voice
+ * that failed was already installed.
+ */
+export function installedFallback(
+  voices: SpeechSynthesisVoice[],
+  failed: SpeechSynthesisVoice | undefined,
+): SpeechSynthesisVoice | undefined {
+  if (!failed || failed.localService) return undefined
+  const local = voices.filter((v) => v.localService)
+  return voiceForLanguage(local, failed.lang, failed.voiceURI)
 }
 
 /**
@@ -336,15 +404,20 @@ export function applyVoice(
   voices: SpeechSynthesisVoice[],
   voiceURI: string,
 ): SpeechSynthesisVoice | undefined {
+  rememberVoices(voices)
+
+  // When the chosen voice is missing from this moment's list, stay in its
+  // language: another voice for it, or failing that the voice we last saw,
+  // whose lang still steers the engine to the right language.
   const voice = voiceURI
-    ? voices.find((v) => v.voiceURI === voiceURI)
+    ? recoverVoice(voices, voiceURI) ?? knownVoices.get(voiceURI)
     : undefined
 
   // An engine that reports no usable tag is no better than no voice at all —
   // fall through to the page's language rather than assign an empty lang.
   const tag = voice ? normaliseTag(voice.lang) : ''
 
-  if (voice) utterance.voice = voice
+  if (voice && voices.includes(voice)) utterance.voice = voice
   utterance.lang = tag || documentLanguage()
 
   return voice
@@ -355,16 +428,18 @@ export function pickDefaultVoice(
   preferredURI?: string,
 ): SpeechSynthesisVoice | undefined {
   if (preferredURI) {
-    const saved = voices.find((v) => v.voiceURI === preferredURI)
+    const saved = recoverVoice(voices, preferredURI)
     if (saved) return saved
   }
 
-  // Start on a voice that speaks the page's language even though every
-  // language is on offer — sortVoices has already put the best one first.
-  const pageLanguage = primaryLanguage(documentLanguage())
-  const matching = voices.filter((v) => primaryLanguage(v.lang) === pageLanguage)
-  const pool = matching.length > 0 ? matching : voices
-  return pool.find((v) => !v.localService) ?? pool[0]
+  // Start on an installed voice that speaks the page's language: online voices
+  // sound good but drop out on long reads, and Chrome then swaps in a voice of
+  // its own choosing.
+  return (
+    voiceForLanguage(voices, documentLanguage()) ??
+    voices.find((v) => v.localService) ??
+    voices[0]
+  )
 }
 
 export function formatVoiceLabel(voice: SpeechSynthesisVoice): string {
