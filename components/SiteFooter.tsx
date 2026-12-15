@@ -5,6 +5,13 @@ interface SiteFooterProps {
 
 const SOCIAL_LINKS = [
   {
+    href: 'https://www.linkedin.com/in/stefan-raimon-baudoin/',
+    label: 'LinkedIn',
+    icon: 'fab fa-linkedin-in',
+    className:
+      'bg-beige-700 hover:bg-blue-600 dark:bg-slate-700 dark:hover:bg-blue-600',
+  },
+  {
     href: 'https://x.com/stefan_physics',
     label: 'X',
     icon: 'fa-brands fa-x-twitter',
