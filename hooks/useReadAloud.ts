@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   applyVoice,
   clearChunkHighlights,
+  currentChunkText,
   getReadableChunks,
   getSelectionChunk,
   highlightChunk,
@@ -138,60 +139,67 @@ export function useReadAloud() {
       setCurrentIndex(index)
       highlightChunk(chunk.element)
 
-      const { rate: r, pitch: p, volume: v, voiceURI: uri } = settingsRef.current
+      // Read the text only now, after scrolling it into view: on a page Chrome
+      // has translated, later verses are still English until they are seen.
+      void currentChunkText(chunk).then((text) => {
+        const now = sessionRef.current
+        if (now.generation !== generation || now.stopped) return
 
-      const utterance = new SpeechSynthesisUtterance(chunk.text)
-      utterance.rate = r
-      utterance.pitch = p
-      utterance.volume = v
+        const { rate: r, pitch: p, volume: v, voiceURI: uri } = settingsRef.current
 
-      // Sets utterance.lang too — without it the browser reads in its own UI
-      // language rather than the chosen voice's.
-      const available = window.speechSynthesis?.getVoices() ?? []
-      const used = applyVoice(utterance, available, uri)
+        const utterance = new SpeechSynthesisUtterance(text)
+        utterance.rate = r
+        utterance.pitch = p
+        utterance.volume = v
 
-      utterance.onend = () => {
-        const current = sessionRef.current
-        if (
-          current.generation !== generation ||
-          current.stopped ||
-          current.paused
-        ) {
-          return
-        }
-        window.setTimeout(() => {
-          const after = sessionRef.current
+        // Sets utterance.lang too — without it the browser reads in its own UI
+        // language rather than the chosen voice's.
+        const available = window.speechSynthesis?.getVoices() ?? []
+        const used = applyVoice(utterance, available, uri)
+
+        utterance.onend = () => {
+          const current = sessionRef.current
           if (
-            after.generation !== generation ||
-            after.stopped ||
-            after.paused
+            current.generation !== generation ||
+            current.stopped ||
+            current.paused
           ) {
             return
           }
-          speakChunk(index + 1)
-        }, 280)
-      }
-
-      utterance.onerror = (event) => {
-        const current = sessionRef.current
-        if (current.generation !== generation || current.stopped) return
-        if (event.error === 'interrupted' || event.error === 'canceled') return
-        // An online voice that failed mid-read: carry on with an installed
-        // voice in the same language and retry this chunk, rather than let
-        // Chrome pick a voice of its own.
-        const fallback = installedFallback(available, used)
-        if (fallback) {
-          settingsRef.current = { ...settingsRef.current, voiceURI: fallback.voiceURI }
-          setVoiceURI(fallback.voiceURI)
-          speakChunk(index)
-          return
+          window.setTimeout(() => {
+            const after = sessionRef.current
+            if (
+              after.generation !== generation ||
+              after.stopped ||
+              after.paused
+            ) {
+              return
+            }
+            speakChunk(index + 1)
+          }, 280)
         }
-        if (index < list.length - 1) speakChunk(index + 1)
-        else stop()
-      }
 
-      window.speechSynthesis.speak(utterance)
-      setStatus(session.paused ? 'paused' : 'playing')
+        utterance.onerror = (event) => {
+          const current = sessionRef.current
+          if (current.generation !== generation || current.stopped) return
+          if (event.error === 'interrupted' || event.error === 'canceled') return
+          // An online voice that failed mid-read: carry on with an installed
+          // voice in the same language and retry this chunk, rather than let
+          // Chrome pick a voice of its own.
+          const fallback = installedFallback(available, used)
+          if (fallback) {
+            settingsRef.current = { ...settingsRef.current, voiceURI: fallback.voiceURI }
+            setVoiceURI(fallback.voiceURI)
+            speakChunk(index)
+            return
+          }
+          if (index < list.length - 1) speakChunk(index + 1)
+          else stop()
+        }
+
+        window.speechSynthesis.speak(utterance)
+        setStatus(session.paused ? 'paused' : 'playing')
+      })
     },
     [stop],
   )

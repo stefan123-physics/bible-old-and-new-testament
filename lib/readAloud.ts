@@ -32,6 +32,60 @@ function extractText(element: HTMLElement): string {
   return clone.innerText.replace(/\s+/g, ' ').trim()
 }
 
+/** Chrome's page translation marks <html> with translated-ltr / translated-rtl. */
+function isPageTranslated(): boolean {
+  const classes = document.documentElement.classList
+  return classes.contains('translated-ltr') || classes.contains('translated-rtl')
+}
+
+/** Chrome wraps every piece of text it has translated in <font> elements. */
+function hasBeenTranslated(element: HTMLElement): boolean {
+  return element.querySelector('font') !== null
+}
+
+/**
+ * The chunk's text as it reads right now.
+ *
+ * Chrome translates a page lazily, as each part scrolls into view, so text
+ * captured when reading starts is still English further down the chapter —
+ * a Dutch voice then reads English halfway through. On a translated page this
+ * waits for Chrome to translate the element (it has just been scrolled into
+ * view), up to `timeoutMs`, before reading its text.
+ */
+export function currentChunkText(
+  chunk: ReadChunk,
+  timeoutMs = 2500,
+): Promise<string> {
+  const read = () =>
+    (chunk.element.isConnected ? extractText(chunk.element) : '') || chunk.text
+
+  if (!isPageTranslated() || hasBeenTranslated(chunk.element)) {
+    return Promise.resolve(read())
+  }
+
+  return new Promise((resolve) => {
+    let settle: number | undefined
+    const finish = () => {
+      observer.disconnect()
+      window.clearTimeout(giveUp)
+      window.clearTimeout(settle)
+      resolve(read())
+    }
+    // Chrome translates a verse in pieces; wait for it to go quiet.
+    const observer = new MutationObserver(() => {
+      if (!hasBeenTranslated(chunk.element)) return
+      window.clearTimeout(settle)
+      settle = window.setTimeout(finish, 200)
+    })
+    observer.observe(chunk.element, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    })
+    const giveUp = window.setTimeout(finish, timeoutMs)
+  })
+}
+
 function compareDocumentOrder(a: HTMLElement, b: HTMLElement): number {
   const position = a.compareDocumentPosition(b)
   if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1
