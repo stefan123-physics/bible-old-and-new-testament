@@ -117,11 +117,11 @@ export default function ReadAloudToolbar() {
 
         {open && (
           <div
-            className="listen-panel fixed-viewport-panel overflow-hidden rounded-2xl border border-beige-300/80 bg-white/95 shadow-xl backdrop-blur-xl dark:border-brown-600/50 dark:bg-brown-900/95 animate-listen-panel-in"
+            className="listen-panel fixed-viewport-panel rounded-2xl border border-beige-300/80 bg-white/95 shadow-xl backdrop-blur-xl dark:border-brown-600/50 dark:bg-brown-900/95 animate-listen-panel-in"
             role="region"
             aria-label="Listen to this page"
           >
-            <div className="listen-panel-header px-4 py-3">
+            <div className="listen-panel-header sticky top-0 z-10 px-4 py-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Volume2 className="h-5 w-5 text-beige-100 dark:text-brown-100" aria-hidden />

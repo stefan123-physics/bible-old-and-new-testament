@@ -235,9 +235,22 @@
           var(--vv-offset-bottom, 0px)
       )
     );
+    /* No overflow-hidden utility on the element: it would win over this and
+       leave the bottom of the panel out of reach on small screens. */
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* Phones: use all the height above the Listen button, not just 70%. */
+  @media (max-width: 639px) {
+    .fixed-viewport-panel {
+      max-height: calc(
+        var(--vv-height, 100dvh) - 7rem - env(safe-area-inset-top, 0px) -
+          var(--vv-offset-bottom, 0px)
+      );
+    }
   }
 
   .listen-panel-header {
