@@ -5,6 +5,11 @@ interface SiteFooterProps {
 
 const SOCIAL_LINKS = [
   {
+    href: 'https://stefan.gift',
+    label: 'Website: stefan.gift',
+    icon: 'fas fa-globe',
+  },
+  {
     href: 'https://www.linkedin.com/in/stefan-raimon-baudoin/',
     label: 'LinkedIn',
     icon: 'fab fa-linkedin-in',
@@ -73,12 +78,12 @@ export default function SiteFooter({
           <p className="font-sans text-sm text-beige-600 dark:text-brown-400">
             &copy; {year}{' '}
             <a
-              href="https://github.com/stefan123-physics"
+              href="https://stefan.gift"
               target="_blank"
               rel="noopener noreferrer"
               className="text-beige-800 dark:text-brown-200 hover:underline"
             >
-              stefan123-physics
+              Stefan
             </a>
             . MIT License.
           </p>
