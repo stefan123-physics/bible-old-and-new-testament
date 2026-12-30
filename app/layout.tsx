@@ -3,7 +3,6 @@ import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import ViewportInsetsProvider from '@/components/ViewportInsetsProvider'
 import ReadAloudToolbar from '@/components/ReadAloudToolbar'
-import SpeechDebugPanel from '@/components/SpeechDebugPanel'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 const themeInitScript = `(function(){try{var t=localStorage.getItem('bible-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`
@@ -172,7 +171,6 @@ export default function RootLayout({
           <ThemeProvider>{children}</ThemeProvider>
         </main>
         <ReadAloudToolbar />
-        <SpeechDebugPanel />
         {/* <PrayerChatWidget /> */}
       </body>
     </html>
