@@ -38,7 +38,15 @@ function isPageTranslated(): boolean {
   return classes.contains('translated-ltr') || classes.contains('translated-rtl')
 }
 
-/** Chrome wraps every piece of text it has translated in <font> elements. */
+/**
+ * Desktop Chrome wraps every piece of text it has translated in <font>
+ * elements. Chrome on iPhone can translate without adding any, so a page with
+ * none at all offers nothing to wait for.
+ */
+function translationLeavesMarks(): boolean {
+  return document.querySelector('font') !== null
+}
+
 function hasBeenTranslated(element: HTMLElement): boolean {
   return element.querySelector('font') !== null
 }
@@ -51,15 +59,25 @@ function hasBeenTranslated(element: HTMLElement): boolean {
  * a Dutch voice then reads English halfway through. On a translated page this
  * waits for Chrome to translate the element (it has just been scrolled into
  * view), up to `timeoutMs`, before reading its text.
+ *
+ * Pass `wait: false` until speech has started once. iPhone only lets a page
+ * start speaking within about a second of a tap, and waiting for the
+ * translation loses that link even when it is quick: speak() is then ignored
+ * without an error.
  */
 export function currentChunkText(
   chunk: ReadChunk,
-  timeoutMs = 2500,
+  { wait = true, timeoutMs = 2500 }: { wait?: boolean; timeoutMs?: number } = {},
 ): Promise<string> {
   const read = () =>
     (chunk.element.isConnected ? extractText(chunk.element) : '') || chunk.text
 
-  if (!isPageTranslated() || hasBeenTranslated(chunk.element)) {
+  if (
+    !wait ||
+    !isPageTranslated() ||
+    !translationLeavesMarks() ||
+    hasBeenTranslated(chunk.element)
+  ) {
     return Promise.resolve(read())
   }
 

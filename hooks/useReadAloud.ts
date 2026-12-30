@@ -18,6 +18,9 @@ import {
 
 const VOICE_URI_KEY = 'read-aloud-voice-uri'
 
+/** How long speech may take to begin before we check whether it was refused. */
+const START_CHECK_MS = 3000
+
 export type ReadAloudStatus = 'idle' | 'playing' | 'paused'
 
 export type ReadMode = 'page' | 'selection'
@@ -39,6 +42,8 @@ export function useReadAloud() {
   const [voiceURI, setVoiceURI] = useState('')
   const [mode, setMode] = useState<ReadMode>('page')
   const [supported, setSupported] = useState(true)
+  /** The browser ignored our request to speak; cleared by the next start. */
+  const [blocked, setBlocked] = useState(false)
 
   const chunksRef = useRef<ReadChunk[]>([])
   const indexRef = useRef(0)
@@ -49,6 +54,8 @@ export function useReadAloud() {
     stopped: true,
   })
   const settingsRef = useRef({ rate, pitch, volume, voiceURI })
+  /** Once speech has begun, iPhone lets the page keep speaking without a tap. */
+  const hasSpokenRef = useRef(false)
 
   useEffect(() => {
     settingsRef.current = { rate, pitch, volume, voiceURI }
@@ -141,7 +148,8 @@ export function useReadAloud() {
 
       // Read the text only now, after scrolling it into view: on a page Chrome
       // has translated, later verses are still English until they are seen.
-      void currentChunkText(chunk).then((text) => {
+      // The very first one must not wait: see currentChunkText.
+      void currentChunkText(chunk, { wait: hasSpokenRef.current }).then((text) => {
         const now = sessionRef.current
         if (now.generation !== generation || now.stopped) return
 
@@ -157,7 +165,14 @@ export function useReadAloud() {
         const available = window.speechSynthesis?.getVoices() ?? []
         const used = applyVoice(utterance, available, uri)
 
+        let answered = false
+        utterance.onstart = () => {
+          answered = true
+          hasSpokenRef.current = true
+        }
+
         utterance.onend = () => {
+          answered = true
           const current = sessionRef.current
           if (
             current.generation !== generation ||
@@ -180,6 +195,7 @@ export function useReadAloud() {
         }
 
         utterance.onerror = (event) => {
+          answered = true
           const current = sessionRef.current
           if (current.generation !== generation || current.stopped) return
           if (event.error === 'interrupted' || event.error === 'canceled') return
@@ -199,6 +215,18 @@ export function useReadAloud() {
 
         window.speechSynthesis.speak(utterance)
         setStatus(session.paused ? 'paused' : 'playing')
+
+        // iPhone refuses speech without any event, which would leave the panel
+        // "playing" in silence. A slow voice still counts as speaking or
+        // pending, so only a request that was dropped ends up here.
+        window.setTimeout(() => {
+          const after = sessionRef.current
+          if (answered || after.generation !== generation || after.stopped) return
+          if (after.paused) return
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) return
+          stop()
+          setBlocked(true)
+        }, START_CHECK_MS)
       })
     },
     [stop],
@@ -212,6 +240,7 @@ export function useReadAloud() {
       sessionRef.current.generation += 1
       sessionRef.current.stopped = false
       sessionRef.current.paused = false
+      setBlocked(false)
       window.speechSynthesis.cancel()
       clearChunkHighlights(root)
 
@@ -288,6 +317,7 @@ export function useReadAloud() {
 
   return {
     supported,
+    blocked,
     status,
     chunks,
     currentIndex,

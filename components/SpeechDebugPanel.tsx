@@ -113,8 +113,13 @@ export default function SpeechDebugPanel() {
       }
     }
 
-    const onError = (event: ErrorEvent) =>
-      log(`PAGE ERROR ${messageOf(event.error ?? event.message).slice(0, 200)}`)
+    const onError = (event: ErrorEvent) => {
+      // Where it happened tells the site's own errors from Chrome's scripts.
+      const where = `${event.filename || 'unknown file'}:${event.lineno}:${event.colno}`
+      const stack = event.error instanceof Error ? (event.error.stack ?? '') : ''
+      log(`PAGE ERROR ${messageOf(event.error ?? event.message).slice(0, 200)} | ${where}`)
+      if (stack) log(`  stack: ${stack.split('\n').slice(0, 6).join(' < ').slice(0, 500)}`)
+    }
     const onRejection = (event: PromiseRejectionEvent) =>
       log(`PROMISE ERROR ${messageOf(event.reason).slice(0, 200)}`)
     window.addEventListener('error', onError)

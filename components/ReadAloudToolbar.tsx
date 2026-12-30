@@ -25,6 +25,7 @@ export default function ReadAloudToolbar() {
 
   const {
     supported,
+    blocked,
     status,
     chunks,
     currentIndex,
@@ -57,6 +58,10 @@ export default function ReadAloudToolbar() {
       `Reading section ${currentIndex + 1} of ${chunks.length}${mode === 'selection' ? ' (selection)' : ''}`,
     )
   }, [isActive, chunks.length, currentIndex, mode])
+
+  useEffect(() => {
+    if (blocked) setHint('Your browser did not start the voice. Tap play to try again.')
+  }, [blocked])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
