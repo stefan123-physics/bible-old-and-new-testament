@@ -85,7 +85,15 @@ export default function SiteFooter({
             >
               Stefan
             </a>
-            . MIT License.
+            . MIT License.{' '}
+            <a
+              href="https://stefan.gift/sites/bible/privacy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-beige-800 dark:text-brown-200 hover:underline"
+            >
+              Privacy policy
+            </a>
           </p>
         </div>
       </div>
