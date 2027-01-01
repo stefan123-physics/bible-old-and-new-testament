@@ -1,3 +1,4 @@
+import { countChapters } from './extraChapters'
 export interface Chapter {
   id: string
   number: string
@@ -261,7 +262,7 @@ export function searchBooks(bibleData: BibleData, options: SearchOptions): Searc
       chapterNumber: book.chapters[0]?.number ?? '1',
       reference: book.name,
       verseNumber: 0,
-      text: `${book.chapters.length} chapter${book.chapters.length === 1 ? '' : 's'}`,
+      text: `${countChapters(book.chapters)} chapter${countChapters(book.chapters) === 1 ? '' : 's'}`,
     })
   }
 

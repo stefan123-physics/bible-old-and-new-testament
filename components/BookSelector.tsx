@@ -1,6 +1,7 @@
 'use client'
 
 import { Book, ScrollText } from 'lucide-react'
+import { countChapters } from '@/lib/extraChapters'
 
 interface BookSelectorProps {
   books: Array<{ id: string; name: string; abbreviation: string; chapters: any[] }>
@@ -22,7 +23,7 @@ export default function BookSelector({ books, selectedBookId, onSelectBook }: Bo
         <button
           key={book.id}
           onClick={() => onSelectBook(book.id)}
-          aria-label={`${book.name}, ${book.chapters.length} chapter${book.chapters.length !== 1 ? 's' : ''}`}
+          aria-label={`${book.name}, ${countChapters(book.chapters)} chapter${countChapters(book.chapters) !== 1 ? 's' : ''}`}
           aria-pressed={selectedBookId === book.id}
           className={`
             p-3 md:p-4 rounded-xl transition-all duration-200
@@ -45,7 +46,7 @@ export default function BookSelector({ books, selectedBookId, onSelectBook }: Bo
             }`}
             aria-hidden="true"
           >
-            {book.chapters.length} chapter{book.chapters.length !== 1 ? 's' : ''}
+            {countChapters(book.chapters)} chapter{countChapters(book.chapters) !== 1 ? 's' : ''}
           </div>
         </button>
       ))}
@@ -63,7 +64,7 @@ export default function BookSelector({ books, selectedBookId, onSelectBook }: Bo
                 Old Testament
               </h2>
               <p className="text-sm text-beige-600 dark:text-brown-400 font-sans mt-1">
-                {oldTestamentBooks.length} books • {oldTestamentBooks.reduce((sum, book) => sum + book.chapters.length, 0)} chapters
+                {oldTestamentBooks.length} books • {oldTestamentBooks.reduce((sum, book) => sum + countChapters(book.chapters), 0)} chapters
               </p>
             </div>
           </div>
@@ -83,7 +84,7 @@ export default function BookSelector({ books, selectedBookId, onSelectBook }: Bo
                 New Testament
               </h2>
               <p className="text-sm text-beige-600 dark:text-brown-400 font-sans mt-1">
-                {newTestamentBooks.length} books • {newTestamentBooks.reduce((sum, book) => sum + book.chapters.length, 0)} chapters
+                {newTestamentBooks.length} books • {newTestamentBooks.reduce((sum, book) => sum + countChapters(book.chapters), 0)} chapters
               </p>
             </div>
           </div>
