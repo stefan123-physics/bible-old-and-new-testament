@@ -14,7 +14,7 @@ A beautiful, modern web application for reading the complete Old and New Testame
 
 ## Features
 
-- **Complete Bible**: All 66 books with 1,189 chapters of the Old and New Testament from the World English Bible
+- **Complete Bible**: All 66 books with 1,190 chapters of the Old and New Testament from the World English Bible
 - **Beautiful Design**: Beige linear gradients with elegant typography
 - **Responsive**: Works perfectly on mobile, tablet, and desktop
 - **Lucide Icons**: Modern, beautiful icons throughout the interface

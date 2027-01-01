@@ -35,7 +35,7 @@ const structuredData = {
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: [
-        'Read all 66 books and 1,189 chapters',
+        'Read all 66 books and 1,190 chapters',
         'Search across the full text',
         'Listen with browser text-to-speech',
         'Light and dark reading modes',
@@ -50,7 +50,7 @@ const structuredData = {
       alternateName: 'WEB',
       bookEdition: 'World English Bible',
       inLanguage: 'en',
-      numberOfPages: 1189,
+      numberOfPages: 1190,
       isAccessibleForFree: true,
       license: 'https://creativecommons.org/publicdomain/zero/1.0/',
       genre: 'Religious text',
@@ -63,7 +63,7 @@ const structuredData = {
 
 export const metadata: Metadata = {
   title: 'Holy Bible Reader - Old & New Testament',
-  description: 'Read the complete Holy Bible with a beautiful, modern interface. 66 books, 1,189 chapters from the World English Bible - Old Testament and New Testament.',
+  description: 'Read the complete Holy Bible with a beautiful, modern interface. 66 books, 1,190 chapters from the World English Bible - Old Testament and New Testament.',
   keywords: ['Bible', 'Old Testament', 'New Testament', 'Scripture', 'Christian', 'Reading', 'World English Bible', 'Gospel', 'Holy Bible'],
   authors: [{ name: 'Holy Bible Reader' }],
   creator: 'Holy Bible Reader',
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Holy Bible Reader - Old & New Testament',
-    description: 'Read the complete Holy Bible with a beautiful, modern interface. 66 books, 1,189 chapters from the World English Bible.',
+    description: 'Read the complete Holy Bible with a beautiful, modern interface. 66 books, 1,190 chapters from the World English Bible.',
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -109,7 +109,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Holy Bible Reader - Old & New Testament',
-    description: 'Read the complete Holy Bible with a beautiful, modern interface. 66 books, 1,189 chapters from the World English Bible.',
+    description: 'Read the complete Holy Bible with a beautiful, modern interface. 66 books, 1,190 chapters from the World English Bible.',
     images: ['/og-image.png'],
   },
   icons: {
