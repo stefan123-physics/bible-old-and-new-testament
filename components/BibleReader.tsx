@@ -2,7 +2,6 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Home } from 'lucide-react'
-import { isExtraChapter, PSALM_151_NOTE } from '@/lib/extraChapters'
 
 interface Chapter {
   id: string
@@ -257,15 +256,6 @@ export default function BibleReader({
         <p className="text-beige-600 dark:text-brown-400 font-sans text-sm md:text-base">
           {bookName} - Chapter {chapter.number}
         </p>
-
-        {isExtraChapter(chapter.id) && (
-          <p
-            data-read-aloud-ignore
-            className="mx-auto mt-4 max-w-xl rounded-xl border border-beige-300 dark:border-brown-700 bg-beige-100/60 dark:bg-brown-900/40 px-4 py-3 font-sans text-sm text-beige-700 dark:text-brown-300"
-          >
-            {PSALM_151_NOTE}
-          </p>
-        )}
 
         {highlightVerses && (
           <p

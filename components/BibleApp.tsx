@@ -9,7 +9,6 @@ import { BookMarked, Search } from 'lucide-react'
 import AdvancedSearch from '@/components/AdvancedSearch'
 import type { SearchResult } from '@/lib/bibleSearch'
 import SiteFooter from '@/components/SiteFooter'
-import { countChapters } from '@/lib/extraChapters'
 import GuidedTour, { type TourTarget } from '@/components/GuidedTour'
 
 interface Chapter {
@@ -299,7 +298,7 @@ export default function BibleApp({ bookIndex }: { bookIndex: BibleIndex }) {
         <SiteFooter
           bookCount={navBooks.length}
           chapterCount={navBooks.reduce(
-            (sum, book) => sum + countChapters(book.chapters),
+            (sum, book) => sum + book.chapters.length,
             0
           )}
         />

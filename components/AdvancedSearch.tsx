@@ -1,6 +1,5 @@
 'use client'
 
-import { countChapters } from '@/lib/extraChapters'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Book,
@@ -119,7 +118,7 @@ export default function AdvancedSearch({
               </h2>
               <p className="text-sm text-beige-600 dark:text-brown-400 font-sans mt-1">
                 Search across all {bibleData.books.length} books and{' '}
-                {bibleData.books.reduce((sum, book) => sum + countChapters(book.chapters), 0)} chapters
+                {bibleData.books.reduce((sum, book) => sum + book.chapters.length, 0)} chapters
               </p>
             </div>
             <button
